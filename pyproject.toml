@@ -1,0 +1,22 @@
+[build-system]
+requires = ["setuptools>=68"]
+build-backend = "setuptools.build_meta"
+
+[project]
+name = "obsidian-publisher"
+version = "0.1.0"
+description = "Turn tagged Obsidian notes into a static website"
+requires-python = ">=3.9"
+dependencies = ["typer>=0.9", "markdown>=3.5", "pyyaml>=6"]
+
+[project.optional-dependencies]
+dev = ["pytest"]
+
+[project.scripts]
+obsidian-publisher = "obsidian_publisher.cli:app"
+
+[tool.setuptools.packages.find]
+include = ["obsidian_publisher*"]
+
+[tool.setuptools.package-data]
+obsidian_publisher = ["default_template/*"]
