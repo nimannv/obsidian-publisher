@@ -19,14 +19,26 @@ function home() {
 }
 
 function tags(q) {
-  const tag = q.get("tag"), text = (q.get("s") || "").toLowerCase();
-  const all = [...new Set(index.pages.flatMap(p => p.tags))].sort();
+  const sel = q.getAll("tag"), text = (q.get("s") || "").toLowerCase();
+  const counts = {};
+  index.pages.forEach(p => p.tags.forEach(t => counts[t] = (counts[t] || 0) + 1));
+  const all = Object.keys(counts).sort((a, b) => counts[b] - counts[a] || a.localeCompare(b));
+  // Clicking a tag toggles it in the selection; posts must have all selected tags. Search text is kept.
+  const href = t => {
+    const n = new URLSearchParams();
+    (t ? (sel.includes(t) ? sel.filter(x => x !== t) : [...sel, t]) : []).forEach(x => n.append("tag", x));
+    if (q.get("s")) n.set("s", q.get("s"));
+    return "#/tags" + (n.toString() ? "?" + n : "");
+  };
+  const filter = `<div class="tag-filter" role="group" aria-label="Filter by tags">
+    <a class="tag${sel.length ? "" : " active"}" href="${href(null)}">${sel.length ? "clear" : "all"} <span class="count">${index.pages.length}</span></a>
+    ${all.map(t => `<a class="tag${sel.includes(t) ? " active" : ""}" aria-pressed="${sel.includes(t)}" href="${href(t)}">${esc(t)} <span class="count">${counts[t]}</span></a>`).join("")}</div>`;
   const list = index.pages.filter(p =>
-    (!tag || p.tags.includes(tag)) &&
+    sel.every(t => p.tags.includes(t)) &&
     (!text || (p.title + " " + p.description + " " + p.tags.join(" ")).toLowerCase().includes(text)));
-  app.innerHTML = `<h1>${tag ? "Tag: " + esc(tag) : "All posts"}</h1>
+  app.innerHTML = `<h1>${sel.length ? "Tags: " + sel.map(esc).join(", ") : "All posts"}</h1>
     <input type="search" id="search" placeholder="Search…" value="${esc(q.get("s") || "")}">
-    <p><a class="tag" href="#/tags">all</a>${tagLinks(all)}</p>
+    ${filter}
     <ul class="post-list">${list.map(item).join("") || "<li>No posts.</li>"}</ul>`;
   const box = document.getElementById("search");
   box.addEventListener("input", () => {
