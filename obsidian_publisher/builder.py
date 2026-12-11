@@ -2,6 +2,7 @@
 from __future__ import annotations
 
 import json
+import re
 import shutil
 from dataclasses import dataclass, field
 from datetime import datetime, timezone
@@ -12,6 +13,7 @@ from .render import Renderer
 from .vault import Vault, has_any_tag
 
 DEFAULT_TEMPLATE = Path(__file__).parent / "default_template"
+POST_LINK = re.compile(r'href="#/post/([^"?#]+)')
 
 
 @dataclass
@@ -53,7 +55,10 @@ def build_site(
     renderer = Renderer(vault, public)
     pages = []
     for note in sorted(notes, key=lambda n: n.title.lower()):
-        (posts_dir / f"{note.slug}.html").write_text(renderer.render(note), encoding="utf-8")
+        body = renderer.render(note)
+        (posts_dir / f"{note.slug}.html").write_text(body, encoding="utf-8")
+        # Outgoing links to other public notes (used by templates for graphs/backlinks).
+        links = sorted({s for s in POST_LINK.findall(body) if s in public and s != note.slug})
         is_home = bool(home_tags) and has_any_tag(note.tags, home_tags)
         pages.append(
             {
@@ -65,6 +70,7 @@ def build_site(
                 "created": note.meta.get("created"),
                 "updated": note.meta.get("updated"),
                 "home": is_home,
+                "links": links,
             }
         )
     if len({p["slug"] for p in pages}) != len(pages):

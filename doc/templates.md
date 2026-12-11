@@ -34,6 +34,16 @@ A template is a directory of static files copied to the output root. The built-i
 
 ## Custom templates
 
+### Bundled example: `templates/my_template`
+
+A personal-blog template (home page with your name, links and an interactive notes graph; multi-tag filtering; backlinks; light/dark toggle). Edit `config.js` for your details. See [its README](../templates/my_template/README.md).
+
+```bash
+obsidian-publisher build ~/vault -t website -T templates/my_template -o ./site
+```
+
+### Your own
+
 ```bash
 obsidian-publisher build ~/vault -t website -T ./my-template -o ./site
 ```

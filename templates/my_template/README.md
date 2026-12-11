@@ -1,0 +1,50 @@
+# my_template
+
+A personal-blog template for obsidian-publisher: home page with your name, your links and an interactive graph of your notes.
+
+```bash
+obsidian-publisher build ~/vault -t website -T templates/my_template -o ./site
+obsidian-publisher serve ./site
+```
+
+> Uses ES modules, so open it through a web server (`serve`, GitHub Pages, …), not `file://`.
+
+## What to edit
+
+| I want to change… | Edit |
+|---|---|
+| Name, bio, avatar, links, nav, graph settings | `config.js` |
+| Colours, fonts, page width | `css/theme.css` |
+| Layout / component styles | `css/style.css` |
+| A page | `js/views/<page>.js` |
+| Add a page | create `js/views/x.js`, register it in `routes` in `js/main.js` |
+
+## Files
+
+```
+index.html          page shell (header, <main id="app">, footer)
+config.js           your settings
+css/theme.css       design tokens (light + dark)
+css/style.css       layout and components
+js/main.js          startup, header/footer, router
+js/data.js          loads PageIndex.json, builds backlinks
+js/components.js    shared HTML snippets (post card, tags, profile, links)
+js/graph.js         notes graph (canvas, no dependencies)
+js/theme.js         light/dark toggle
+js/utils.js         small helpers
+js/views/home.js    home: profile, graph, featured/recent posts
+js/views/posts.js   all posts: search + multi-tag filter
+js/views/post.js    single post + "Linked from"
+js/views/error.js   error pages
+```
+
+## Routes
+
+| Hash | Page |
+|---|---|
+| `#/` | Home |
+| `#/tags?tag=a&tag=b&s=text` | All posts, filtered |
+| `#/post/<slug>?h=<heading>` | Post |
+| `#/not-public/<slug>?title=…` | "Not public" error |
+
+The graph uses the `links` field of `PageIndex.json` (links between public notes).

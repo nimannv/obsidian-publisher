@@ -1,0 +1,50 @@
+/* ─────────────────────────────────────────────────────────────
+   Theme: colours, fonts and sizes. Change the look here.
+   ───────────────────────────────────────────────────────────── */
+:root {
+  --font-body: system-ui, -apple-system, "Segoe UI", sans-serif;
+  --font-mono: ui-monospace, SFMono-Regular, Menlo, monospace;
+  --width: 780px;
+  --radius: 10px;
+
+  /* light */
+  --bg: #fcfcfd;
+  --surface: #f3f3f6;
+  --fg: #1f2328;
+  --muted: #6b7280;
+  --border: #e4e4e8;
+  --accent: #5b3fd1;
+  --accent-fg: #ffffff;
+
+  --graph-node: #a3a3b5;
+  --graph-edge: #d4d4dc;
+  --graph-active: var(--accent);
+}
+
+/* dark: used when the OS is dark (unless the user picked light) … */
+@media (prefers-color-scheme: dark) {
+  :root:not([data-theme="light"]) {
+    --bg: #15151a;
+    --surface: #1e1e25;
+    --fg: #e4e4e7;
+    --muted: #9a9aa5;
+    --border: #2e2e38;
+    --accent: #a493f5;
+    --accent-fg: #15151a;
+    --graph-node: #6b6b7b;
+    --graph-edge: #34343f;
+  }
+}
+
+/* … or when the user picked dark with the toggle. */
+:root[data-theme="dark"] {
+  --bg: #15151a;
+  --surface: #1e1e25;
+  --fg: #e4e4e7;
+  --muted: #9a9aa5;
+  --border: #2e2e38;
+  --accent: #a493f5;
+  --accent-fg: #15151a;
+  --graph-node: #6b6b7b;
+  --graph-edge: #34343f;
+}

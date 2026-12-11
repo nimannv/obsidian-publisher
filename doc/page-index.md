@@ -19,7 +19,8 @@ Written to the root of the output directory on every build. It is the only thing
       "description": "Blog builder from my notes",
       "created": "2026-11-29T18:39:24+01:00",
       "updated": "2026-11-29T18:39:24+01:00",
-      "home": true
+      "home": true,
+      "links": ["another-note"]
     }
   ]
 }
@@ -48,5 +49,6 @@ Page entry:
 | `description` | string | Front matter `description` (empty if absent) |
 | `created`, `updated` | string \| null | Front matter values, as strings |
 | `home` | bool | Note has one of the home tags → shown on the home page |
+| `links` | string[] | Slugs of the public notes this note links to (for graphs / backlinks) |
 
 The HTML at `path` is a **fragment** (no `<html>`, `<head>` or title) meant to be inserted into the template.

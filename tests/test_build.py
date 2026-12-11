@@ -19,6 +19,8 @@ def test_build(tmp_path):
     assert res.posts == 2 and res.home_posts == 1
     idx = json.loads((out / "PageIndex.json").read_text())
     assert {p["slug"] for p in idx["pages"]} == {"a", "b"}
+    links = {p["slug"]: p["links"] for p in idx["pages"]}
+    assert links == {"a": ["b"], "b": []}  # non-public "Secret" is not a link
     a = (out / "posts" / "a.html").read_text()
     assert 'href="#/post/b"' in a
     assert "not-public" in a and "hidden" not in a
