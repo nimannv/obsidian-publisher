@@ -29,6 +29,19 @@ export default {
     graphTitle: "Notes graph",
   },
 
+  // Floating "stars" graph behind every page
+  background: {
+    enabled: true,
+    speed: 10,      // how fast the stars drift
+    opacity: 0.55,  // 0 (invisible) – 1 (strong)
+  },
+
+  // Graph in the sidebar of a post: the post and the notes it links to / is linked from
+  postGraph: {
+    title: "Connections",
+    height: 300,
+  },
+
   // Notes graph (force-directed). Tweak to taste.
   graph: {
     height: 420,       // px

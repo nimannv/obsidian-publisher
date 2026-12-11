@@ -2,10 +2,11 @@
 //   - hover a note to highlight its neighbours
 //   - drag notes around
 //   - click a note to open it
+// Pass `focus: "<slug>"` to pin that note in the centre (used for the post's local graph).
 // Colours come from CSS variables (--graph-*), so they follow the theme.
 import { cssVar } from "./utils.js";
 
-const DEFAULTS = { height: 420, labelLimit: 40, linkDistance: 70, repulsion: 1200, gravity: 0.01 };
+const DEFAULTS = { focus: null, height: 420, labelLimit: 40, linkDistance: 70, repulsion: 1200, gravity: 0.01 };
 const DAMPING = 0.6;     // velocity kept each step
 const COOLING = 0.985;   // alpha decay per frame; the simulation stops when alpha is tiny
 const MIN_ALPHA = 0.01;
@@ -19,7 +20,7 @@ const MIN_ALPHA = 0.01;
  */
 export function renderGraph(container, pages, options = {}) {
   const opts = { ...DEFAULTS, ...options };
-  const { nodes, edges, neighbours } = buildGraph(pages);
+  const { nodes, edges, neighbours } = buildGraph(pages, opts.focus);
 
   const canvas = document.createElement("canvas");
   container.appendChild(canvas);
@@ -62,6 +63,7 @@ export function renderGraph(container, pages, options = {}) {
       n.vx += (size.w / 2 - n.x) * opts.gravity;
       n.vy += (size.h / 2 - n.y) * opts.gravity;
       if (n === dragged) continue;
+      if (n.pinned) { n.x = size.w / 2; n.y = size.h / 2; continue; }
       n.vx *= DAMPING; n.vy *= DAMPING;
       n.x = clamp(n.x + n.vx * alpha, n.r, size.w - n.r);
       n.y = clamp(n.y + n.vy * alpha, n.r, size.h - n.r);
@@ -105,13 +107,13 @@ export function renderGraph(container, pages, options = {}) {
     ctx.textAlign = "center";
     for (const n of nodes) {
       ctx.globalAlpha = isLit(n) ? 1 : 0.2;
-      ctx.fillStyle = n === focus ? color.active : color.node;
+      ctx.fillStyle = n === focus || n.pinned ? color.active : color.node;
       ctx.beginPath(); ctx.arc(n.x, n.y, n.r, 0, Math.PI * 2); ctx.fill();
 
       const showLabel = nodes.length <= opts.labelLimit || (focus && isLit(n));
       if (showLabel) {
         ctx.fillStyle = color.text;
-        ctx.fillText(n.title, n.x, n.y + n.r + 13);
+        ctx.fillText(shorten(n.title), n.x, n.y + n.r + 13);
       }
     }
     ctx.globalAlpha = 1;
@@ -145,7 +147,7 @@ export function renderGraph(container, pages, options = {}) {
     if (dragged) canvas.setPointerCapture(e.pointerId);
   });
   canvas.addEventListener("pointerup", () => {
-    if (dragged && !moved) location.hash = `#/post/${dragged.id}`;
+    if (dragged && !moved && !dragged.pinned) location.hash = `#/post/${dragged.id}`;
     dragged = null;
   });
   canvas.addEventListener("pointerleave", () => { hovered = null; draw(); });
@@ -169,8 +171,8 @@ export function renderGraph(container, pages, options = {}) {
 
 // ── helpers ─────────────────────────────────────────────────
 
-function buildGraph(pages) {
-  const nodes = pages.map((p) => ({ id: p.slug, title: p.title, x: 0, y: 0, vx: 0, vy: 0, r: 4 }));
+function buildGraph(pages, focusId) {
+  const nodes = pages.map((p) => ({ id: p.slug, title: p.title, x: 0, y: 0, vx: 0, vy: 0, r: 4, pinned: p.slug === focusId }));
   const byId = new Map(nodes.map((n) => [n.id, n]));
   const neighbours = new Map(nodes.map((n) => [n, new Set()]));
   const edges = [];
@@ -188,7 +190,7 @@ function buildGraph(pages) {
     }
   }
   // Bigger dots for well-connected notes.
-  for (const n of nodes) n.r = 4 + Math.sqrt(neighbours.get(n).size) * 2;
+  for (const n of nodes) n.r = (n.pinned ? 7 : 4) + Math.sqrt(neighbours.get(n).size) * 2;
   return { nodes, edges, neighbours };
 }
 
@@ -203,4 +205,5 @@ function placeInitially(nodes, w, h) {
   });
 }
 
+const shorten = (t, max = 24) => (t.length > max ? t.slice(0, max - 1) + "…" : t);
 const clamp = (v, min, max) => Math.max(min, Math.min(max, v));

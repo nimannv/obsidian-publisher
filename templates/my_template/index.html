@@ -13,11 +13,16 @@
   </script>
 </head>
 <body>
+  <!-- Decorative starfield of all posts, drawn by js/background.js -->
+  <canvas id="bg-graph" aria-hidden="true"></canvas>
+
   <header class="site-header">
     <a id="site-title" href="#/">Notes</a>
     <nav id="site-nav"></nav>
     <button id="theme-toggle" type="button" aria-label="Toggle dark mode">◐</button>
   </header>
+
+  <nav id="breadcrumb" class="breadcrumb" aria-label="Breadcrumb" hidden></nav>
 
   <main id="app">Loading…</main>
 

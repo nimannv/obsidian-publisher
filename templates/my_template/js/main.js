@@ -4,6 +4,8 @@ import { loadSite, site } from "./data.js";
 import { parseHash, esc } from "./utils.js";
 import { linkList } from "./components.js";
 import { setupThemeToggle } from "./theme.js";
+import { startBackground } from "./background.js";
+import { setupBreadcrumb, renderBreadcrumb } from "./breadcrumb.js";
 import { homeView } from "./views/home.js";
 import { postsView } from "./views/posts.js";
 import { postView } from "./views/post.js";
@@ -19,20 +21,29 @@ const routes = {
   "not-public": notPublicView,
 };
 
-let cleanup = null; // a view may return a function to run when we leave it
+let cleanup = null;      // a view may return a function to run when we leave it
+let background = null;   // the starfield (created once the data is loaded)
+let routeId = 0;         // lets us ignore a slow view when the user already moved on
 
 async function route() {
   if (cleanup) cleanup();
   cleanup = null;
+  const id = ++routeId;
 
-  const { parts, q } = parseHash();
+  const current = parseHash();
+  const { parts, q } = current;
   const view = routes[parts[0] ?? ""] || notFoundView;
   document.title = site.index.title;
+  document.body.classList.remove("wide-layout");
   window.scrollTo(0, 0);
   markActiveNav();
+  renderBreadcrumb(document.getElementById("breadcrumb"), current);
+  background.setActive(parts[0] === "post" ? parts[1] : null);
 
   try {
-    cleanup = (await view(app, { parts, q })) || null;
+    const result = (await view(app, { parts, q })) || null;
+    if (id === routeId) cleanup = result;
+    else if (result) result(); // user already navigated elsewhere
   } catch (e) {
     errorView(app, "Something went wrong", String(e));
   }
@@ -57,10 +68,12 @@ function markActiveNav() {
 }
 
 setupThemeToggle(document.getElementById("theme-toggle"));
+setupBreadcrumb(document.getElementById("breadcrumb"));
 
 loadSite()
   .then(() => {
     renderShell();
+    background = startBackground(document.getElementById("bg-graph"), site.pages, config.background);
     window.addEventListener("hashchange", route);
     route();
   })

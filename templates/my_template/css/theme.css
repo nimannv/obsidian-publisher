@@ -5,6 +5,7 @@
   --font-body: system-ui, -apple-system, "Segoe UI", sans-serif;
   --font-mono: ui-monospace, SFMono-Regular, Menlo, monospace;
   --width: 780px;
+  --width-wide: 1120px; /* post page (article + sidebar) */
   --radius: 10px;
 
   /* light */

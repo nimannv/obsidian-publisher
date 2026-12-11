@@ -16,8 +16,12 @@ img { max-width: 100%; border-radius: var(--radius); }
 h1, h2, h3 { line-height: 1.25; }
 h2 { font-size: 1.25rem; }
 
+/* ── starfield background (js/background.js) ─────────────── */
+#bg-graph { position: fixed; inset: 0; width: 100%; height: 100%; z-index: 0; pointer-events: none; }
+.site-header, .breadcrumb, main, .site-footer { position: relative; z-index: 1; }
+
 /* ── header / footer ──────────────────────────────────────── */
-.site-header, main, .site-footer { max-width: var(--width); margin: 0 auto; padding: 1rem 1.25rem; }
+.site-header, .breadcrumb, main, .site-footer { max-width: var(--width); margin: 0 auto; padding: 1rem 1.25rem; }
 .site-header { display: flex; align-items: center; gap: 1rem; border-bottom: 1px solid var(--border); }
 #site-title { font-weight: 700; color: var(--fg); text-decoration: none; margin-right: auto; }
 #site-nav a { color: var(--muted); text-decoration: none; margin-left: 1rem; }
@@ -93,6 +97,32 @@ input[type="search"]:focus { outline: 2px solid var(--accent); outline-offset: -
 a.not-public, p.not-public { color: var(--muted); text-decoration: underline dotted; }
 .missing { color: #c33; }
 .backlinks { padding-top: 1rem; border-top: 1px solid var(--border); }
+
+/* ── breadcrumb + back button ─────────────────────────────── */
+.breadcrumb { display: flex; align-items: center; gap: 1rem; padding-top: .6rem; padding-bottom: 0; font-size: .9rem; }
+.breadcrumb[hidden] { display: none; }
+.breadcrumb ol { list-style: none; margin: 0; padding: 0; display: flex; flex-wrap: wrap; min-width: 0; color: var(--muted); }
+.breadcrumb li + li::before { content: "/"; margin: 0 .5rem; opacity: .5; }
+.breadcrumb li[aria-current] { color: var(--fg); overflow: hidden; text-overflow: ellipsis; white-space: nowrap; max-width: 24ch; }
+.breadcrumb a { color: var(--muted); text-decoration: none; }
+.breadcrumb a:hover { color: var(--accent); }
+.back {
+  font: inherit; font-size: .85rem; cursor: pointer; text-decoration: none;
+  padding: .1rem .7rem; border: 1px solid var(--border); border-radius: 999px;
+  background: var(--surface); color: var(--fg); white-space: nowrap;
+}
+.breadcrumb .back { color: var(--fg); }
+.back:hover { border-color: var(--accent); color: var(--accent); }
+
+/* ── post page: article + connections sidebar ─────────────── */
+.wide-layout .site-header, .wide-layout .breadcrumb, .wide-layout main, .wide-layout .site-footer { max-width: var(--width-wide); }
+.post-layout { display: grid; grid-template-columns: minmax(0, 1fr) 320px; gap: 2.5rem; align-items: start; }
+.post-side { position: sticky; top: 1rem; }
+.post-side h2 { margin-top: 0; }
+@media (max-width: 900px) {
+  .post-layout { grid-template-columns: minmax(0, 1fr); }
+  .post-side { position: static; order: 2; }
+}
 
 /* ── errors ───────────────────────────────────────────────── */
 .error { padding: 1.25rem; border: 1px solid #c33; border-radius: var(--radius); margin-top: 1rem; }
