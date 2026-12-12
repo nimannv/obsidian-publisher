@@ -2,7 +2,7 @@
 // The stars drift slowly and twinkle behind all pages. Purely decorative (no pointer events).
 import { cssVar } from "./utils.js";
 
-const DEFAULTS = { enabled: true, speed: 10, opacity: 0.55, maxGlowNodes: 150 };
+const DEFAULTS = { enabled: true, speed: 10, opacity: 0.55, labels: true, maxGlowNodes: 150 };
 
 /**
  * @param {HTMLCanvasElement} canvas  fixed, full-screen canvas
@@ -24,7 +24,7 @@ export function startBackground(canvas, pages, options = {}) {
   // ── setup ─────────────────────────────────────────────────
   function readColors() {
     const root = document.documentElement;
-    colors = { star: cssVar(root, "--graph-node"), edge: cssVar(root, "--graph-edge"), active: cssVar(root, "--graph-active") };
+    colors = { star: cssVar(root, "--graph-node"), edge: cssVar(root, "--graph-edge"), active: cssVar(root, "--graph-active"), text: cssVar(root, "--muted") };
     if (reduceMotion) draw(0);
   }
 
@@ -73,6 +73,18 @@ export function startBackground(canvas, pages, options = {}) {
       ctx.beginPath(); ctx.arc(x, y, isActive ? s.r + 1.5 : s.r, 0, Math.PI * 2); ctx.fill();
     }
     ctx.shadowBlur = 0;
+
+    if (opts.labels) {
+      ctx.font = "12px system-ui, sans-serif";
+      ctx.textAlign = "center";
+      for (const s of stars) {
+        const isActive = s.id === active;
+        const [x, y] = px(s);
+        ctx.globalAlpha = Math.min(1, opts.opacity * (isActive ? 1.8 : 1.1));
+        ctx.fillStyle = isActive ? colors.active : colors.text;
+        ctx.fillText(shorten(s.title), x, y + s.r + 14);
+      }
+    }
     ctx.globalAlpha = 1;
   }
 
@@ -99,6 +111,8 @@ export function startBackground(canvas, pages, options = {}) {
 
 // ── helpers ─────────────────────────────────────────────────
 
+const shorten = (t, max = 28) => (t.length > max ? t.slice(0, max - 1) + "…" : t);
+
 /** Random positions/velocities (as fractions of the screen) + the list of edges. */
 function buildSky(pages, speed) {
   const stars = pages.map((p) => {
@@ -106,6 +120,7 @@ function buildSky(pages, speed) {
     const v = (speed / 1000) * (0.4 + Math.random() * 0.6); // screen fractions per second
     return {
       id: p.slug,
+      title: p.title,
       x: Math.random(), y: Math.random(),
       vx: Math.cos(angle) * v, vy: Math.sin(angle) * v,
       r: 1.5 + Math.random() * 1.8,
