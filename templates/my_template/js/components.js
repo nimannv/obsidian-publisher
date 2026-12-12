@@ -7,6 +7,10 @@ export const tagLink = (tag) =>
 export const tagList = (tags = []) =>
   tags.length ? `<span class="tags">${tags.map(tagLink).join("")}</span>` : "";
 
+/** Plain (non-link) tags, for places that are already inside a link, like cards. */
+const tagBadges = (tags = []) =>
+  tags.length ? `<span class="tags">${tags.map((t) => `<span class="tag">${esc(t)}</span>`).join("")}</span>` : "";
+
 export function postCard(page) {
   const date = formatDate(page.updated || page.created);
   return `
@@ -19,6 +23,20 @@ export function postCard(page) {
 
 export const postList = (pages, empty = "No posts.") =>
   `<ul class="post-list">${pages.map(postCard).join("") || `<li class="empty">${esc(empty)}</li>`}</ul>`;
+
+/** Grid of cards (used on the home page). */
+export const postCards = (pages) =>
+  `<div class="card-grid">${pages
+    .map((page) => {
+      const date = formatDate(page.updated || page.created);
+      return `
+      <a class="card" href="#/post/${page.slug}">
+        <h3 class="card-title">${esc(page.title)}</h3>
+        ${page.description ? `<p class="card-desc">${esc(page.description)}</p>` : ""}
+        <div class="card-foot">${date ? `<time>${date}</time>` : ""}${tagBadges(page.tags)}</div>
+      </a>`;
+    })
+    .join("")}</div>`;
 
 export const linkList = (links = []) =>
   `<ul class="links">${links

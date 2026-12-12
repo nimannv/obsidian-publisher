@@ -1,31 +1,20 @@
-// Home page: profile (name + links), notes graph, featured or recent posts.
+// Home page: profile (name + links) and the posts that have the home tag, as cards.
 import config from "../../config.js";
-import { site, newestFirst } from "../data.js";
-import { profile, postList } from "../components.js";
-import { renderGraph } from "../graph.js";
+import { site } from "../data.js";
+import { profile, postCards } from "../components.js";
 import { esc } from "../utils.js";
 
 export function homeView(app) {
-  const { home } = config;
   const featured = site.pages.filter((p) => p.home);
-  const posts = featured.length ? featured : [...site.pages].sort(newestFirst).slice(0, home.recentCount);
 
   app.innerHTML = `
     <section class="hero">${profile(config)}</section>
 
-    ${home.showGraph ? `
+    ${featured.length ? `
     <section class="section">
-      <h2>${esc(home.graphTitle)}</h2>
-      <div id="graph" class="graph"></div>
-      <p class="hint">Hover to see connections · drag to rearrange · click to open</p>
+      <h2>${esc(config.home.featuredTitle)}</h2>
+      ${postCards(featured)}
     </section>` : ""}
 
-    <section class="section">
-      <h2>${esc(featured.length ? home.featuredTitle : home.recentTitle)}</h2>
-      ${postList(posts)}
-      <p><a class="more" href="#/tags">Browse all ${site.pages.length} posts →</a></p>
-    </section>`;
-
-  // Returning the cleanup lets the router stop the animation when we leave.
-  if (home.showGraph) return renderGraph(document.getElementById("graph"), site.pages, config.graph);
+    <p><a class="more" href="#/tags">Browse all ${site.pages.length} posts →</a></p>`;
 }
