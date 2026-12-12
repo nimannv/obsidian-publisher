@@ -6,7 +6,7 @@ Turn your Obsidian notes into a static website. Pick the notes to share by taggi
 - **Obsidian syntax works:** `[[links]]`, `![[embeds]]` and `![[images.png]]` are all converted.
 - **Private notes stay private:** a link to an unpublished note opens a "this note is not public" page and never shows its content.
 - **Nothing to compile:** the site is plain HTML, CSS and JavaScript, with search, tag filtering and dark mode.
-- **Templates:** use the built-in one, the bundled `my_template` (profile + notes graph), or your own.
+- **Templates:** use the built-in one, the bundled `my_template` (profile, featured posts as cards, graphs of your notes), or your own.
 
 ---
 
@@ -117,7 +117,7 @@ tags: [website, featured]
 ---
 ```
 
-**Use the bundled personal template** (your name, your links and a graph of your notes on the home page):
+**Use the bundled personal template** (your name, your links, featured post cards, and graphs of your notes):
 
 ```bash
 obsidian-publisher build ~/my-vault -t website -T templates/my_template -o ~/my-blog
@@ -147,7 +147,7 @@ obsidian-publisher serve ~/my-blog -p 8001
 |---|---|---|
 | `VAULT` | `.` | Path to your Obsidian vault |
 | `-t`, `--blog-tag` | *(all notes)* | Publish notes with this tag. Repeatable; a note needs any one of them. Nested tags count: `blog/tech` matches `blog`. |
-| `-H`, `--home-tag` | `starting-point` | Published notes with this tag are listed on the home page. Repeatable. If no note has it, the default template shows all posts instead (`my_template` shows recent posts). |
+| `-H`, `--home-tag` | `starting-point` | Published notes with this tag are listed on the home page. Repeatable. If no note has it, the default template shows all posts instead (`my_template` then lists no posts on the home page). |
 | `-T`, `--template` | built-in | Folder whose files replace or add to the built-in template |
 | `-o`, `--output` | `.` | Where to write the website |
 | `--title` | `Notes` | Website title |

@@ -1,6 +1,6 @@
 # my_template
 
-A personal-blog template for obsidian-publisher: home page with your name, your links and an interactive graph of your notes.
+A personal-blog template for obsidian-publisher: home page with your name, your links and your featured posts as cards; a floating graph of all posts in the background; a connections graph on each post.
 
 ```bash
 obsidian-publisher build ~/vault -t website -T templates/my_template -o ./site
@@ -13,7 +13,7 @@ obsidian-publisher serve ./site
 
 | I want to change… | Edit |
 |---|---|
-| Name, bio, avatar, links, nav, graph/starfield settings | `config.js` |
+| Name, bio, avatar, links, nav, starfield/graph settings | `config.js` |
 | Colours, fonts, page width | `css/theme.css` |
 | Layout / component styles | `css/style.css` |
 | A page | `js/views/<page>.js` |
@@ -29,14 +29,15 @@ css/style.css       layout and components
 js/main.js          startup, header/footer, router
 js/data.js          loads PageIndex.json, builds backlinks
 js/components.js    shared HTML snippets (post card, tags, profile, links)
-js/graph.js         interactive graph (canvas, no dependencies): home + post sidebar
+js/graph.js         interactive graph (canvas, no dependencies): post sidebar
 js/background.js    floating starfield of all posts behind every page
 js/breadcrumb.js    back button + breadcrumb trail
 js/theme.js         light/dark toggle
 js/utils.js         small helpers
-js/views/home.js    home: profile, graph, featured/recent posts
+images/me.jpg       your profile picture (set in config.js)
+js/views/home.js    home: profile + home-tag posts as cards
 js/views/posts.js   all posts: search + multi-tag filter
-js/views/post.js    single post + "Linked from"
+js/views/post.js    single post + connections graph
 js/views/error.js   error pages
 ```
 
@@ -49,4 +50,4 @@ js/views/error.js   error pages
 | `#/post/<slug>?h=<heading>` | Post |
 | `#/not-public/<slug>?title=…` | "Not public" error |
 
-The graph uses the `links` field of `PageIndex.json` (links between public notes).
+The graphs use the `links` field of `PageIndex.json` (links between public notes).
