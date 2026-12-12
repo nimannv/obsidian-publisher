@@ -1,7 +1,7 @@
-// Single post: title, dates, tags, content and "Linked from" (backlinks).
+// Single post: title, dates, tags, content and a sidebar graph of its connections.
 import config from "../../config.js";
 import { site } from "../data.js";
-import { tagList, postList } from "../components.js";
+import { tagList } from "../components.js";
 import { renderGraph } from "../graph.js";
 import { esc, formatDate } from "../utils.js";
 import { errorView } from "./error.js";
@@ -14,13 +14,11 @@ export async function postView(app, { parts, q }) {
   if (!res.ok) return errorView(app, "Could not load page", res.statusText);
   const html = await res.text();
 
-  const backlinks = site.backlinks.get(page.slug) || [];
   document.title = `${page.title} – ${site.index.title}`;
 
   const connections = neighbourhood(page);
   const hasConnections = connections.length > 1;
 
-  document.body.classList.add("wide-layout"); // room for the sidebar (reset by the router)
   app.innerHTML = `
     <div class="post-layout">
       <div class="post-main">
@@ -31,16 +29,11 @@ export async function postView(app, { parts, q }) {
           </header>
           <div class="post-body">${html}</div>
         </article>
-        ${backlinks.length ? `
-        <aside class="section backlinks">
-          <h2>Linked from</h2>
-          ${postList(backlinks)}
-        </aside>` : ""}
       </div>
       <aside class="post-side">
         <h2>${esc(config.postGraph.title)}</h2>
         ${hasConnections
-          ? `<div id="post-graph" class="graph"></div><p class="hint">Click a note to open it</p>`
+          ? `<div id="post-graph" class="graph"></div><p class="hint">Arrows point to the linked note · click a note to open it</p>`
           : `<p class="hint">This note has no links to or from other public notes yet.</p>`}
       </aside>
     </div>`;
@@ -61,11 +54,13 @@ export async function postView(app, { parts, q }) {
 /**
  * The post plus everything it links to or is linked from (depth 1), as graph nodes.
  * Only edges that touch the post are kept, so neighbours aren't joined to each other.
+ * Edge direction = "links to" (arrow points at the linked note).
  */
 function neighbourhood(page) {
   const incoming = (site.backlinks.get(page.slug) || []).map((p) => p.slug);
   const ids = [...new Set([...page.links, ...incoming])];
-  const neighbours = ids.map((id) => ({ ...site.bySlug.get(id), links: [page.slug] }));
+  // A neighbour only gets a link to the post if it really links to it (that sets the arrow direction).
+  const neighbours = ids.map((id) => ({ ...site.bySlug.get(id), links: incoming.includes(id) ? [page.slug] : [] }));
   return [{ ...page, links: page.links }, ...neighbours];
 }
 

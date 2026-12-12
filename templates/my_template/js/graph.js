@@ -6,7 +6,7 @@
 // Colours come from CSS variables (--graph-*), so they follow the theme.
 import { cssVar } from "./utils.js";
 
-const DEFAULTS = { focus: null, height: 420, labelLimit: 40, linkDistance: 70, repulsion: 1200, gravity: 0.01 };
+const DEFAULTS = { focus: null, directed: true, height: 420, labelLimit: 40, linkDistance: 70, repulsion: 1200, gravity: 0.01 };
 const DAMPING = 0.6;     // velocity kept each step
 const COOLING = 0.985;   // alpha decay per frame; the simulation stops when alpha is tiny
 const MIN_ALPHA = 0.01;
@@ -95,12 +95,16 @@ export function renderGraph(container, pages, options = {}) {
 
     ctx.clearRect(0, 0, size.w, size.h);
 
-    for (const { source: s, target: t } of edges) {
+    for (const { source: s, target: t, both } of edges) {
       const lit = focus && (s === focus || t === focus);
       ctx.globalAlpha = focus && !lit ? 0.15 : 1;
-      ctx.strokeStyle = lit ? color.active : color.edge;
+      ctx.strokeStyle = ctx.fillStyle = lit ? color.active : color.edge;
       ctx.lineWidth = lit ? 1.5 : 1;
       ctx.beginPath(); ctx.moveTo(s.x, s.y); ctx.lineTo(t.x, t.y); ctx.stroke();
+      if (opts.directed) {
+        arrowHead(ctx, s, t);             // s links to t
+        if (both) arrowHead(ctx, t, s);   // t links back to s
+      }
     }
 
     ctx.font = "12px system-ui, sans-serif";
@@ -176,15 +180,18 @@ function buildGraph(pages, focusId) {
   const byId = new Map(nodes.map((n) => [n.id, n]));
   const neighbours = new Map(nodes.map((n) => [n, new Set()]));
   const edges = [];
-  const seen = new Set();
+  const byPair = new Map(); // "a|b" (sorted) -> edge, so A→B and B→A become one two-way edge
 
   for (const page of pages) {
     for (const target of page.links || []) {
       const s = byId.get(page.slug), t = byId.get(target);
-      const key = [page.slug, target].sort().join("→");
-      if (!t || seen.has(key)) continue; // skip unknown targets and A↔B duplicates
-      seen.add(key);
-      edges.push({ source: s, target: t });
+      if (!t) continue; // unknown target
+      const key = [page.slug, target].sort().join("|");
+      const existing = byPair.get(key);
+      if (existing) { if (existing.source === t) existing.both = true; continue; }
+      const edge = { source: s, target: t, both: false }; // direction: source links to target
+      byPair.set(key, edge);
+      edges.push(edge);
       neighbours.get(s).add(t);
       neighbours.get(t).add(s);
     }
@@ -192,6 +199,20 @@ function buildGraph(pages, focusId) {
   // Bigger dots for well-connected notes.
   for (const n of nodes) n.r = (n.pinned ? 7 : 4) + Math.sqrt(neighbours.get(n).size) * 2;
   return { nodes, edges, neighbours };
+}
+
+/** Draw an arrow tip on the line from `from` to `to`, just outside the `to` node. */
+function arrowHead(ctx, from, to) {
+  const angle = Math.atan2(to.y - from.y, to.x - from.x);
+  const tipX = to.x - Math.cos(angle) * (to.r + 2);
+  const tipY = to.y - Math.sin(angle) * (to.r + 2);
+  const len = 8, spread = Math.PI / 7;
+  ctx.beginPath();
+  ctx.moveTo(tipX, tipY);
+  ctx.lineTo(tipX - len * Math.cos(angle - spread), tipY - len * Math.sin(angle - spread));
+  ctx.lineTo(tipX - len * Math.cos(angle + spread), tipY - len * Math.sin(angle + spread));
+  ctx.closePath();
+  ctx.fill();
 }
 
 /** Spread nodes on a sunflower spiral so the simulation starts untangled. */
