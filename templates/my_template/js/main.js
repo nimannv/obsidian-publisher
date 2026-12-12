@@ -34,7 +34,6 @@ async function route() {
   const { parts, q } = current;
   const view = routes[parts[0] ?? ""] || notFoundView;
   document.title = site.index.title;
-  document.body.classList.remove("wide-layout");
   window.scrollTo(0, 0);
   markActiveNav();
   renderBreadcrumb(document.getElementById("breadcrumb"), current);

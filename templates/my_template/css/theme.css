@@ -4,8 +4,7 @@
 :root {
   --font-body: system-ui, -apple-system, "Segoe UI", sans-serif;
   --font-mono: ui-monospace, SFMono-Regular, Menlo, monospace;
-  --width: 780px;
-  --width-wide: 1120px; /* post page (article + sidebar) */
+  --width: 1000px; /* one width for header, breadcrumb, main and footer on every page */
   --radius: 10px;
 
   /* light */
@@ -16,6 +15,9 @@
   --border: #e4e4e8;
   --accent: #5b3fd1;
   --accent-fg: #ffffff;
+
+  /* translucent panel behind the main content (lower % = more starfield shows through) */
+  --panel-opacity: 82%;
 
   --graph-node: #a3a3b5;
   --graph-edge: #d4d4dc;
